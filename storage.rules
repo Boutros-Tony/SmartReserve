@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow read access to all images (with size limits for bandwidth control)
+    match /{allPaths=**} {
+      allow read: if true 
+        && resource.size < 50 * 1024 * 1024; // 50MB max file size
+    }
+    
+    // Allow write access to products folder for authenticated users
+    match /products/{imageName} {
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024; // 5MB limit for products
+    }
+    
+    // Allow write access to slider folder for authenticated users (with stricter limits)
+    match /slider/{imageName} {
+      allow write: if request.auth != null
+        && request.resource.size < 10 * 1024 * 1024; // 10MB limit for slider media
+    }
+    
+    // Allow write access to other folders as needed
+    match /{folder}/{imageName} {
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024; // 5MB general limit
+    }
+  }
+} 

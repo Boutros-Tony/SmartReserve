@@ -1,0 +1,11 @@
+# Local build files
+*.apk
+*.aab
+build-*.apk
+build-*.aab
+
+# Other files that shouldn't be uploaded
+node_modules/
+.expo/
+.git/
+*.log 

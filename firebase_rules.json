@@ -1,0 +1,90 @@
+{
+  "rules": {
+    "users": {
+      ".read": "true",
+      ".indexOn": ["phoneNumber", "email"],
+      "$uid": {
+        ".read": "true",
+        ".write": "true"
+      }
+    },
+    "drinks": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$drinkId": {
+        ".read": "true",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+    "products": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".indexOn": ["available", "createdAt"],
+      "$productId": {
+        ".read": "true",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['title', 'description', 'price', 'available'])"
+      }
+    },
+    "promoCards": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).exists()"
+    },
+    "sliderImages": {
+      ".read": "true",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".indexOn": ["order", "createdAt"],
+      "$slideId": {
+        ".read": "true",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.hasChildren(['image', 'order', 'createdAt']) || !newData.exists() || newData.hasChildren(['order', 'updatedAt'])"
+      }
+    },
+    "staff": {
+      ".read": "true",
+      ".write": "true"
+    },
+    "services": {
+      ".read": "true",
+      ".write": "true"
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        "$notificationId": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+        }
+      }
+    },
+    "adminNotificationTokens": {
+      "$uid": {
+        ".read": "auth != null && root.child('users').child($uid).child('role').val() === 'admin'",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.uid === $uid"
+      }
+    },
+    "userNotificationTokens": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "bookings": {
+      ".read": "true",
+      ".write": "true",
+      "$staffId": {
+        ".read": "true",
+        ".write": "true",
+        "$date": {
+          ".read": "true",
+          ".write": "true",
+          "$timeSlot": {
+            ".read": "true",
+            ".write": "true"
+          }
+        }
+      }
+    }
+  }
+}
